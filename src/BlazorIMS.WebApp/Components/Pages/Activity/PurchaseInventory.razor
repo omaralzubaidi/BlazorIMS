@@ -2,18 +2,51 @@
 
 @rendermode InteractiveServer
 
+@using BlazorIMS.CoreBusiness
+@using BlazorIMS.UseCases.Activity.Interfaces
 @using BlazorIMS.UseCases.Inventories.interfaces
+@using Microsoft.AspNetCore.Mvc.ViewEngines
 @using static BlazorIMS.WebApp.Components.Controls.Common.AutoCompleteComponent
+
 @inject IViewInventoriesByNameUseCase viewInventoriesByNameUseCase
+@inject IViewInventoryByIdUseCase viewInventoryByIdUseCase
+
+@inject IPurchaseInventoryUseCase purchaseInventoryUseCase
 
 <h3>Purchase Inventory</h3>
 <br />
+<EditForm Model="purchaseViewModel" OnValidSubmit="Purchase">
+    <DataAnnotationsValidator></DataAnnotationsValidator>
+    
+    <div class="form-group">
+        <label for="po">Purchase Order #</label>
+        <InputText id="po" @bind-Value="purchaseViewModel.PONumber" class="form-control"></InputText>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="form-group">
+                <AutoCompleteComponent Label="Inventory" SearchFunction="SearchInventory" onSelectedItem="HandleSelectedItem"></AutoCompleteComponent>
+                @if(purchaseViewModel.InventoryPrice > 0)
+                {
+                    <text>Price:</text>
+                    @purchaseViewModel.InventoryPrice.ToString("c")
+                }
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="form-group">
+        <label for="qun">Quantity</label>
+        <InputNumber id="qun" @bind-Value="purchaseViewModel.QuantityToPurchase" class="form-control"></InputNumber>
+    </div>
+    <br />
+    <button type="submit" class="btn btn-primary">Purchase</button>
+</EditForm>
 
-<AutoCompleteComponent Label="Inventory" SearchFunction="SearchInventory" onSelectedItem="HandleSelectedItem"></AutoCompleteComponent>
-<br>
-@selectedItem?.Name
 @code {
-    private ItemViewModle? selectedItem;
+    private Inventory? selectedInventory = null;
+    private PurchaseViewModel purchaseViewModel = new PurchaseViewModel();
     private List<ItemViewModle> SearchInventory(string name)
     {
         var inventories = viewInventoriesByNameUseCase.ExecuteAsync(name).GetAwaiter().GetResult();
@@ -21,9 +54,19 @@
         return inventories.Select(i => new ItemViewModle{Id = i.InventoryId, Name = i.InventoryName}).ToList();
     }
 
-    private void HandleSelectedItem(ItemViewModle item)
+    private async Task HandleSelectedItem(ItemViewModle item)
     {
-      this.selectedItem = item;
+        this.selectedInventory = (await viewInventoryByIdUseCase.ExecuteAsync(item.Id));
+
+        this.purchaseViewModel.InventoryId = item.Id;
+        this.purchaseViewModel.InventoryPrice = selectedInventory.Price; 
+    }
+
+    private async Task Purchase()
+    {
+        await purchaseInventoryUseCase.ExecuteAsync(this.purchaseViewModel.PONumber, this.selectedInventory, this.purchaseViewModel.QuantityToPurchase, "Omar Alzubaidi");
+        this.purchaseViewModel = new PurchaseViewModel();
+        this.selectedInventory = null;
     }
 
 }
