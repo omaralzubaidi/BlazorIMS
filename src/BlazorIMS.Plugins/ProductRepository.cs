@@ -9,8 +9,9 @@ namespace BlazorIMS.Plugins;
 public class ProductRepository : IProductRepository
 { 
     private List<Product>? _products;
+    private IInventoryRepository? inventoryRepository;
 
-    public ProductRepository()
+    public ProductRepository(IInventoryRepository inventoryRepository)
     {
       _products = new List<Product>()
       {
@@ -20,6 +21,7 @@ public class ProductRepository : IProductRepository
         new Product{ProductId = 4, ProductName = "motorcycle", Quantity = 97, Price = 139},
 
       };
+      this.inventoryRepository = inventoryRepository;
     }
     public Task AddProductAsync(Product product)
     {
@@ -76,10 +78,12 @@ public class ProductRepository : IProductRepository
                   };
                   if(productInventory.Inventory is not null)
                   {
-                    newProductInventory.Inventory.InventoryId = productInventory.Inventory.InventoryId;   
-                    newProductInventory.Inventory.InventoryName = productInventory.Inventory.InventoryName;      
-                    newProductInventory.Inventory.Quantity = productInventory.Inventory.Quantity;      
-                    newProductInventory.Inventory.Price = productInventory.Inventory.Price;         
+                    var inv = await inventoryRepository.GetInventoriesByIdAsync(productInventory.Inventory.InventoryId);
+
+                    newProductInventory.Inventory.InventoryId = inv.InventoryId;   
+                    newProductInventory.Inventory.InventoryName = inv.InventoryName;      
+                    newProductInventory.Inventory.Quantity = inv.Quantity;      
+                    newProductInventory.Inventory.Price = inv.Price;         
                   }
                   newprod.productInventories.Add(newProductInventory);
                }      

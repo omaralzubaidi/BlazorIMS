@@ -1,12 +1,14 @@
 ﻿@page "/purchase"
 
-@rendermode InteractiveServer
-
 @using BlazorIMS.CoreBusiness
 @using BlazorIMS.UseCases.Activity.Interfaces
 @using BlazorIMS.UseCases.Inventories.interfaces
 @using Microsoft.AspNetCore.Mvc.ViewEngines
 @using static BlazorIMS.WebApp.Components.Controls.Common.AutoCompleteComponent
+
+@rendermode InteractiveServer
+
+@inject IJSRuntime JSRuntime
 
 @inject IViewInventoriesByNameUseCase viewInventoriesByNameUseCase
 @inject IViewInventoryByIdUseCase viewInventoryByIdUseCase
@@ -14,8 +16,7 @@
 @inject IPurchaseInventoryUseCase purchaseInventoryUseCase
 
 <h3>Purchase Inventory</h3>
-<br />
-<EditForm Model="purchaseViewModel" OnValidSubmit="Purchase">
+<EditForm id="form-purchase" Model="purchaseViewModel" OnValidSubmit="Purchase">
     <DataAnnotationsValidator></DataAnnotationsValidator>
     
     <div class="form-group">
@@ -47,6 +48,16 @@
 @code {
     private Inventory? selectedInventory = null;
     private PurchaseViewModel purchaseViewModel = new PurchaseViewModel();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        if(firstRender)
+        {
+            JSRuntime.InvokeVoidAsync("PerventFormSubmission", "form-purchase");
+            @* Console.WriteLine("i am here"); *@
+        }
+    }
     private List<ItemViewModle> SearchInventory(string name)
     {
         var inventories = viewInventoriesByNameUseCase.ExecuteAsync(name).GetAwaiter().GetResult();

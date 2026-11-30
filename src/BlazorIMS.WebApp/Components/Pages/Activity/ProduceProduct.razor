@@ -1,0 +1,71 @@
+﻿@page "/produce"
+@using BlazorIMS.CoreBusiness
+@using BlazorIMS.UseCases.Activity.Interfaces
+@using BlazorIMS.UseCases.Products.interfaces
+@using static BlazorIMS.WebApp.Components.Controls.Common.AutoCompleteComponent
+
+@rendermode InteractiveServer
+
+@inject IJSRuntime JSRuntime
+@inject IViewProductsByNameUseCase viewProductsByNameUseCase
+@inject IViewProductByIdUseCase viewProductByIdUseCase
+@inject IProduceProductUseCase produceProductUseCase
+<h3>Produce Product</h3>
+
+<EditForm id="form-produce" Model="produceViewModel" OnValidSubmit="Produce">
+    <DataAnnotationsValidator></DataAnnotationsValidator>
+    
+    <div class="form-group">
+        <label for="po">Production Number #</label>
+        <InputText id="po" @bind-Value="produceViewModel.ProductionNumber" class="form-control"></InputText>
+    </div>
+    <br />
+    <div class="card">
+        <div class="card-body">
+            <div class="form-group">
+                <AutoCompleteComponent Label="Product" SearchFunction="SearchProduct" onSelectedItem="HandleSelectedItem"></AutoCompleteComponent>
+            </div>
+        </div>
+    </div>
+    <br />
+    <div class="form-group">
+        <label for="qun">Quantity</label>
+        <InputNumber id="qun" @bind-Value="produceViewModel.QuantityToProduce" class="form-control"></InputNumber>
+    </div>
+    <br />
+    <button type="submit" class="btn btn-primary">Produce</button>
+</EditForm>
+
+
+@code {
+    private ProduceViewModel produceViewModel = new ProduceViewModel();
+    private Product? selectedProduct = null;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        if(firstRender)
+        {
+            JSRuntime.InvokeVoidAsync("PerventFormSubmission", "form-produce");
+        }
+    }
+    private List<ItemViewModle> SearchProduct(string name)
+    {
+        var products = viewProductsByNameUseCase.ExecuteAsync(name).GetAwaiter().GetResult();
+
+        return products.Select(i => new ItemViewModle{Id = i.ProductId, Name = i.ProductName}).ToList();
+    }
+
+    private async Task HandleSelectedItem(ItemViewModle item)
+    {
+        this.selectedProduct = (await viewProductByIdUseCase.ExecuteAsync(item.Id));
+        this.produceViewModel.ProductId = item.Id;
+        this.produceViewModel.product = this.selectedProduct;
+    }
+
+    private async Task Produce()
+    {
+        await produceProductUseCase.ExecuteAsync(this.produceViewModel.ProductionNumber, this.selectedProduct, this.produceViewModel.QuantityToProduce, "Omar Alzubaidi");
+        this.produceViewModel = new ProduceViewModel();
+        this.selectedProduct = null;
+    }
+}
