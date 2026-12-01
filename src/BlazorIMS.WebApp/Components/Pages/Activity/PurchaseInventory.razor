@@ -8,12 +8,10 @@
 
 @rendermode InteractiveServer
 
-@inject IJSRuntime JSRuntime
-
 @inject IViewInventoriesByNameUseCase viewInventoriesByNameUseCase
 @inject IViewInventoryByIdUseCase viewInventoryByIdUseCase
-
 @inject IPurchaseInventoryUseCase purchaseInventoryUseCase
+@inject IJSRuntime jSRuntime
 
 <h3>Purchase Inventory</h3>
 <EditForm id="form-purchase" Model="purchaseViewModel" OnValidSubmit="Purchase">
@@ -38,24 +36,23 @@
     </div>
     <br />
     <div class="form-group">
-        <label for="qun">Quantity</label>
-        <InputNumber id="qun" @bind-Value="purchaseViewModel.QuantityToPurchase" class="form-control"></InputNumber>
+        <label for="qu">Quantity</label>
+        <InputNumber id="qu" @bind-Value="purchaseViewModel.QuantityToPurchase" class="form-control"></InputNumber>
     </div>
     <br />
     <button type="submit" class="btn btn-primary">Purchase</button>
 </EditForm>
 
 @code {
-    private Inventory? selectedInventory = null;
+    private Inventory? selectedInventory;
     private PurchaseViewModel purchaseViewModel = new PurchaseViewModel();
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);
         if(firstRender)
         {
-            JSRuntime.InvokeVoidAsync("PerventFormSubmission", "form-purchase");
-            @* Console.WriteLine("i am here"); *@
+            jSRuntime.InvokeVoidAsync("PerventFormSubmission", "form-purchase");
         }
     }
     private List<ItemViewModle> SearchInventory(string name)

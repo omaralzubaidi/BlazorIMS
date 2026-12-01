@@ -17,7 +17,7 @@ public class Produce_EnsureEnoughInventoryQuantity : ValidationAttribute
             {
                 if(pi is not null && pi.InventoryQuantity * produceViewModel.QuantityToProduce > pi.Inventory.Quantity)
                 {
-                    return new ValidationResult($"The inventory ({pi.Inventory.InventoryName}) is not enough to produce {produceViewModel.QuantityToProduce} products", new List<string>(){validationContext.MemberName});
+                    return new ValidationResult($"The inventory ({pi.Inventory.InventoryName}) is not enough to produce {produceViewModel.QuantityToProduce} products", new List<string>(){validationContext.MemberName??string.Empty});
                 }
             }
         }

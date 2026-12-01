@@ -5,18 +5,18 @@
 @using static BlazorIMS.WebApp.Components.Controls.Common.AutoCompleteComponent
 
 @rendermode InteractiveServer
-
-@inject IJSRuntime JSRuntime
 @inject IViewProductsByNameUseCase viewProductsByNameUseCase
 @inject IViewProductByIdUseCase viewProductByIdUseCase
 @inject IProduceProductUseCase produceProductUseCase
+@inject IJSRuntime jSRuntime
+
 <h3>Produce Product</h3>
 
 <EditForm id="form-produce" Model="produceViewModel" OnValidSubmit="Produce">
     <DataAnnotationsValidator></DataAnnotationsValidator>
     
     <div class="form-group">
-        <label for="po">Production Number #</label>
+        <label for="po">Production Order #</label>
         <InputText id="po" @bind-Value="produceViewModel.ProductionNumber" class="form-control"></InputText>
     </div>
     <br />
@@ -29,8 +29,8 @@
     </div>
     <br />
     <div class="form-group">
-        <label for="qun">Quantity</label>
-        <InputNumber id="qun" @bind-Value="produceViewModel.QuantityToProduce" class="form-control"></InputNumber>
+        <label for="q">Quantity</label>
+        <InputNumber id="q" @bind-Value="produceViewModel.QuantityToProduce" class="form-control"></InputNumber>
     </div>
     <br />
     <button type="submit" class="btn btn-primary">Produce</button>
@@ -40,12 +40,12 @@
 @code {
     private ProduceViewModel produceViewModel = new ProduceViewModel();
     private Product? selectedProduct = null;
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);
         if(firstRender)
         {
-            JSRuntime.InvokeVoidAsync("PerventFormSubmission", "form-produce");
+            jSRuntime.InvokeVoidAsync("PerventFormSubmission", "form-produce");
         }
     }
     private List<ItemViewModle> SearchProduct(string name)

@@ -1,0 +1,85 @@
+﻿@page "/sell"
+@using BlazorIMS.CoreBusiness
+@using BlazorIMS.UseCases.Activity.Interfaces
+@using BlazorIMS.UseCases.Products.interfaces
+@using static BlazorIMS.WebApp.Components.Controls.Common.AutoCompleteComponent;
+
+<h3>Sell Product</h3>
+
+@rendermode InteractiveServer 
+
+@inject IViewProductsByNameUseCase viewProductsByNameUseCase
+@inject IViewProductByIdUseCase viewProductByIdUseCase
+@inject ISellProductUseCase sellProductUseCase
+@inject IJSRuntime jSRuntime
+
+<EditForm Model="sellViewModel" OnValidSubmit="Sell">
+    <DataAnnotationsValidator></DataAnnotationsValidator>
+    <ValidationSummary></ValidationSummary>
+
+    <div class="form-group">
+        <label for="so">Sales Order #</label>
+        <InputText id="so" @bind-Value="sellViewModel.salesOrderNumber" class="form-control"></InputText>
+    </div>
+    <br>
+    <div class="card">
+        <div class="card-body">
+            <div class="form-group">
+                <AutoCompleteComponent Label="Product" SearchFunction="SearchProduct" onSelectedItem="HandleSelectedItem"></AutoCompleteComponent>
+            </div>
+        </div>
+    </div>
+    <br>
+    <div class="form-group">
+        <label for="qu">Quantity</label>
+        <InputNumber id="qu" @bind-Value="sellViewModel.QuantityToSell" class="form-control"></InputNumber>
+    </div>
+    <br>
+    <div class="form-group">
+        <label for="pr">Price</label>
+        <InputNumber id="pr" @bind-Value="sellViewModel.UnitPrice" class="form-control"></InputNumber>
+    </div>
+    <br>
+    <button type="submit" class="btn btn-primary">Sell</button>
+</EditForm>
+
+@code {
+    private SellViewModel sellViewModel = new SellViewModel();
+
+    private Product? selectedProduct;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        if(firstRender)
+        {
+            jSRuntime.InvokeVoidAsync("PerventFormSubmission", "form-sell");
+        }
+    }
+    private List<ItemViewModle> SearchProduct(string name)
+    {
+        var products = viewProductsByNameUseCase.ExecuteAsync(name).GetAwaiter().GetResult();
+        return products.Select(p => new ItemViewModle{Id = p.ProductId, Name = p.ProductName}).ToList();
+    }
+
+    private async Task HandleSelectedItem(ItemViewModle item)
+    {
+        this.selectedProduct = await viewProductByIdUseCase.ExecuteAsync(item.Id);
+        
+        this.sellViewModel.ProductId = item.Id;
+        this.sellViewModel.Product = selectedProduct;
+        this.sellViewModel.UnitPrice = selectedProduct.Price;
+    }
+    private async Task Sell()
+    {
+        await sellProductUseCase.ExecuteAsync(
+            this.sellViewModel.salesOrderNumber,
+            this.selectedProduct??new Product(),
+            this.sellViewModel.QuantityToSell, 
+            "Omar Alzubaidi",
+            this.sellViewModel.UnitPrice);
+        
+        this.sellViewModel = new SellViewModel();
+        this.selectedProduct = null;
+    }
+}

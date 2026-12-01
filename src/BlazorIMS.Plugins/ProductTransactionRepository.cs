@@ -47,12 +47,28 @@ public class ProductTransactionRepository : IProductTransactionRepository
                product = product, 
                ProductId = product.ProductId,
                ActivityType = ProductTransactionType.ProduceProduct,
-               QuantityBefore = quantity,
+               QuantityBefore = product.Quantity,
                TransactionDate = DateTime.Now,
                QuantityAfter = product.Quantity + quantity,
                DoneBy = doneBy 
             });
         }
 
+    }
+
+    public Task SellAsync(string salesOrderNumber, Product product, int quantity, string doneBy, double price)
+    {
+        _productTransactions.Add(new ProductTransaction()
+        {
+            SONumber = salesOrderNumber, 
+            product = product,
+            ActivityType = ProductTransactionType.SellProduct, 
+            QuantityBefore = product.Quantity,
+            TransactionDate = DateTime.Now,
+            QuantityAfter = product.Quantity + quantity,
+            DoneBy = doneBy, 
+            UnitPrice = price
+        });
+        return Task.CompletedTask;
     }
 }
