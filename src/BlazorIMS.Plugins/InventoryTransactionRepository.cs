@@ -7,6 +7,12 @@ namespace BlazorIMS.Plugins;
 public class InventoryTransactionRepository : IInventoryTransactionRepository
 {
     private List<InventoryTransaction> _inventoryTransactions = new List<InventoryTransaction>();
+
+    private readonly IInventoryRepository inventoryRepository;
+    public InventoryTransactionRepository(IInventoryRepository inventoryRepository)
+    {
+        this.inventoryRepository = inventoryRepository;
+    }
     public Task PurchaseAsync(string poNumber, Inventory inventory, int quantity, string doneBy, double unitPrice)
     {
         int maxId = 1;
@@ -53,4 +59,31 @@ public class InventoryTransactionRepository : IInventoryTransactionRepository
        return Task.CompletedTask;
     }
 
+    public async Task<IEnumerable<InventoryTransaction>> GetInvnetoryTransactionAsync(string inventoryName, DateTime? dateFrom, DateTime? datoTo, InventoryTransactionType? transactionType)
+    {
+        var inventories = (await this.inventoryRepository.GetInventoriesByNameAsync(string.Empty)).ToList();
+
+        var query = from it in this._inventoryTransactions
+                    join inv in inventories on it.InventoryId equals inv.InventoryId
+                    where(
+                        (string.IsNullOrWhiteSpace(inventoryName) || inv.InventoryName.Contains(inventoryName, StringComparison.OrdinalIgnoreCase))&&
+                        (!dateFrom.HasValue || it.TransactionDate >= dateFrom)&&
+                        (!datoTo.HasValue || it.TransactionDate <= datoTo)&&
+                        (!transactionType.HasValue || it.ActivityType == transactionType)
+                    )
+                    select new InventoryTransaction()
+                    {
+                       Inventory = inv,
+                       InventoryTransactionID = it.InventoryTransactionID,
+                       InventoryId = it.InventoryId,
+                       PONumber = it.PONumber,
+                       ActivityType = it.ActivityType,
+                       QuantityBefore = it.QuantityBefore, 
+                       TransactionDate = it.TransactionDate,
+                       QuantityAfter = it.QuantityAfter,
+                       DoneBy = it.DoneBy, 
+                       UnitPrice = it.UnitPrice
+                    };
+        return query;            
+    }
 }

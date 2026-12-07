@@ -1,0 +1,106 @@
+﻿@page "/productreport"
+@using System.Runtime.CompilerServices
+@using System.Transactions
+@using BlazorIMS.CoreBusiness
+@using BlazorIMS.UseCases.Reports.Interfaces
+@using Microsoft.AspNetCore.Mvc
+@using Microsoft.AspNetCore.Mvc.ViewEngines
+
+@rendermode InteractiveServer
+
+@inject IViewProductTransactionUseCase viewProductTransactionUseCase
+@inject IJSRuntime jSRuntime
+
+<h3>Product Transaction</h3>
+<br>
+<div class="row">
+    <div class="col">
+        <label for="prd">Product Name</label>
+        <input id="prd" type="text" class="form-control" @bind-value="productName"/>
+    </div>
+    <div class="col">
+        <label for="df">Date From</label>
+        <input id="df" type="date" class="form-control" @bind-value="dateFrom"/>
+    </div>
+    <div class="col">
+        <label for="dt">Date To</label>
+        <input id="dt" type="date" class="form-control" @bind-value="dateTo"/>
+    </div>
+    <div class="col">
+        <label for="ty">Transaction Type</label>
+        <select id="ty" class="form-control" @bind="transactionTypeId">
+            <option value="0">None</option>
+            <option value="1">Produce</option>
+            <option value="2">Sell</option>
+        </select>
+    </div>
+    <div class="col">
+        <label>&nbsp;</label>
+        <button type="button" class="btn btn-primary form-control" @onclick="SearchProductTransaction">Search</button>
+    </div>
+    <div class="col">
+        <label>&nbsp;</label>
+        <button type="button" class="btn btn-primary form-control" @onclick="PrintReport">Print</button>
+    </div>
+</div>
+<br>
+@if(productTransactions is not null && productTransactions.Count() > 0)
+{
+    <table class="table">
+        <thead>
+            <th>Date</th>
+            <th>Product</th>
+            <th>Activity</th>
+            <th>Qty Before</th>
+            <th>Qty After</th>
+            <th>Price</th>
+            <th>SO#</th>
+            <th>Production #</th>
+        </thead>
+        <tbody>
+            @foreach(var pt in productTransactions)
+            {
+                <tr>
+                    <td>@pt.TransactionDate</td>
+                    <td>@pt.product?.ProductName</td>
+                    <td>
+                        @if(pt.ActivityType == ProductTransactionType.ProduceProduct)
+                        {
+                            <text>Produce</text>
+                        }
+                        else if(pt.ActivityType == ProductTransactionType.SellProduct)
+                        {
+                            <text>Sell</text>   
+                        }
+                    </td>
+                    <td>@pt.QuantityBefore</td>
+                    <td>@pt.QuantityAfter</td>
+                    <td>@pt.UnitPrice</td>
+                    <td>@pt.SONumber</td>
+                    <td>@pt.ProductionNumber</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private string productName = string.Empty;
+    private DateTime? dateFrom;
+    private DateTime? dateTo;
+    private int transactionTypeId = 0;
+    private IEnumerable<ProductTransaction>? productTransactions;
+
+    private async Task SearchProductTransaction()
+    {
+        ProductTransactionType? transactionType = null;
+        if(transactionTypeId != 0) transactionType = (ProductTransactionType) transactionTypeId;
+        this.productTransactions = await viewProductTransactionUseCase.ExecuteAsync(productName, dateFrom, dateTo, transactionType); 
+        Console.WriteLine(productTransactions.Count());
+    }
+
+    private async Task PrintReport()
+    {
+        await jSRuntime.InvokeVoidAsync("print");
+    }
+}

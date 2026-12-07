@@ -53,7 +53,6 @@ public class ProductTransactionRepository : IProductTransactionRepository
                DoneBy = doneBy 
             });
         }
-
     }
 
     public Task SellAsync(string salesOrderNumber, Product product, int quantity, string doneBy, double price)
@@ -62,13 +61,47 @@ public class ProductTransactionRepository : IProductTransactionRepository
         {
             SONumber = salesOrderNumber, 
             product = product,
+            ProductId = product.ProductId,
             ActivityType = ProductTransactionType.SellProduct, 
             QuantityBefore = product.Quantity,
             TransactionDate = DateTime.Now,
-            QuantityAfter = product.Quantity + quantity,
+            QuantityAfter = product.Quantity - quantity,
             DoneBy = doneBy, 
             UnitPrice = price
         });
         return Task.CompletedTask;
+    }
+
+    public async Task<IEnumerable<ProductTransaction>> GetProductTransactionAsync(string productName, DateTime? dateFrom, DateTime? datoTo, ProductTransactionType? transactionType)
+    {
+        var products = (await this.productRepository.GetProductsByNameAsync(string.Empty)).ToList();
+        foreach(var p in _productTransactions)
+        {
+           Console.WriteLine($"pt  = {p.product.ProductName}, {p.ActivityType}");
+        }
+        var query = from pt in this._productTransactions
+                    join prd in products on pt.ProductId equals prd.ProductId
+                    where(
+                        (string.IsNullOrWhiteSpace(productName) || prd.ProductName.Contains(productName, StringComparison.OrdinalIgnoreCase))&&
+                        (!dateFrom.HasValue || pt.TransactionDate >= dateFrom)&&
+                        (!datoTo.HasValue || pt.TransactionDate <= datoTo)&&
+                        (!transactionType.HasValue || pt.ActivityType == transactionType)
+                    )
+                    select new ProductTransaction()
+                    {
+                       product = prd,
+                       ProductTransactionId = pt.ProductTransactionId,
+                       ProductId = pt.ProductId,
+                       ProductionNumber = pt.ProductionNumber,
+                       SONumber = pt.SONumber,
+                       ActivityType = pt.ActivityType,
+                       QuantityBefore = pt.QuantityBefore, 
+                       TransactionDate = pt.TransactionDate,
+                       QuantityAfter = pt.QuantityAfter,
+                       DoneBy = pt.DoneBy, 
+                       UnitPrice = pt.UnitPrice
+                    };
+                            Console.WriteLine($"pt  = {query.Count()}");
+        return query; 
     }
 }

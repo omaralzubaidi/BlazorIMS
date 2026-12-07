@@ -21,7 +21,7 @@ public class ProduceProductUseCase : IProduceProductUseCase
         await this.productTransactionRepository.ProduceAsync(productionNumber, product, quantity, doneBy);
 
         product.Quantity += quantity;
-        await productRepository?.UpdateProductAsync(product);
+        await this.productRepository.UpdateProductAsync(product);
     }
 }
 

@@ -6,6 +6,8 @@ using BlazorIMS.UseCases.Inventories.interfaces;
 using BlazorIMS.UseCases.PluginsInterfaces;
 using BlazorIMS.UseCases.Products;
 using BlazorIMS.UseCases.Products.interfaces;
+using BlazorIMS.UseCases.Reports;
+using BlazorIMS.UseCases.Reports.Interfaces;
 using BlazorIMS.WebApp.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,6 +35,9 @@ builder.Services.AddTransient<IDeleteProductUseCase, DeleteProductUseCase>();
 builder.Services.AddTransient<IPurchaseInventoryUseCase, PurchaseInventoryUseCase>();
 builder.Services.AddTransient<IProduceProductUseCase, ProduceProductUseCase>();
 builder.Services.AddTransient<ISellProductUseCase, SellProductUseCase>();
+
+builder.Services.AddTransient<IViewInventoryTransactionUseCase, ViewInventoryTransactionUseCase>();
+builder.Services.AddTransient<IViewProductTransactionUseCase, ViewProductTransactionUseCase>();
 
 var app = builder.Build();
 
