@@ -3,7 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="..\BlazorIMS.UseCases\BlazorIMS.UseCases.csproj" />
     <ProjectReference Include="..\BlazorIMS.CoreBusiness\BlazorIMS.CoreBusiness.csproj" />
-    <ProjectReference Include="..\BlazorIMS.Plugins\BlazorIMS.Plugins.csproj" />
+    <ProjectReference Include="..\BlazorIMS.Plugins\BlazorIMS.Plugins.InMemory\BlazorIMS.Plugins.InMemory.csproj" />
+    <ProjectReference Include="..\BlazorIMS.Plugins\BlazorIMS.Plugins.EFCoreSqlServer\BlazorIMS.Plugins.EFCoreSqlServer.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

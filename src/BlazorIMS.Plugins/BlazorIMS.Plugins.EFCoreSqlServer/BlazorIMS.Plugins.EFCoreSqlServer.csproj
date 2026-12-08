@@ -1,8 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\BlazorIMS.CoreBusiness\BlazorIMS.CoreBusiness.csproj" />
-    <ProjectReference Include="..\BlazorIMS.UseCases\BlazorIMS.UseCases.csproj" />
+    <ProjectReference Include="..\..\BlazorIMS.UseCases\BlazorIMS.UseCases.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
