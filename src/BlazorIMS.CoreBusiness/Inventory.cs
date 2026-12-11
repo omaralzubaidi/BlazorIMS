@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using BlazorIMS.Plugins;
 
 namespace BlazorIMS.CoreBusiness;
 
@@ -16,4 +17,7 @@ public class Inventory
    
    [Range(0, 1000000, ErrorMessage = "Price must be greator or equal to 0")]
    public double Price{get; set;}
+
+   public List<ProductInventory> productInventories {get; set;} = new List<ProductInventory>();
+
 }

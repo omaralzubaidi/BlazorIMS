@@ -4,7 +4,7 @@ using BlazorIMS.CoreBusiness;
 using BlazorIMS.UseCases.PluginsInterfaces;
 using Microsoft.VisualBasic;
 
-namespace BlazorIMS.Plugins;
+namespace BlazorIMS.Plugins.InMemory;
 
 public class ProductRepository : IProductRepository
 { 

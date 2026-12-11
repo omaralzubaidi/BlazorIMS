@@ -2,7 +2,7 @@ using System;
 using BlazorIMS.CoreBusiness;
 using BlazorIMS.UseCases.PluginsInterfaces;
 
-namespace BlazorIMS.Plugins;
+namespace BlazorIMS.Plugins.InMemory;
 
 public class InventoryTransactionRepository : IInventoryTransactionRepository
 {

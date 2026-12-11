@@ -3,7 +3,7 @@ using System.Net.NetworkInformation;
 using BlazorIMS.CoreBusiness;
 using BlazorIMS.UseCases.PluginsInterfaces;
 
-namespace BlazorIMS.Plugins;
+namespace BlazorIMS.Plugins.InMemory;
 
 public class ProductTransactionRepository : IProductTransactionRepository
 {

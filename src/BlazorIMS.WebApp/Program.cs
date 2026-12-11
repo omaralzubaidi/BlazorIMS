@@ -1,4 +1,5 @@
-using BlazorIMS.Plugins;
+using BlazorIMS.Plugins.EFCoreSqlServer;
+using BlazorIMS.Plugins.InMemory;
 using BlazorIMS.UseCases.Activity;
 using BlazorIMS.UseCases.Activity.Interfaces;
 using BlazorIMS.UseCases.Inventories;
@@ -9,9 +10,13 @@ using BlazorIMS.UseCases.Products.interfaces;
 using BlazorIMS.UseCases.Reports;
 using BlazorIMS.UseCases.Reports.Interfaces;
 using BlazorIMS.WebApp.Components;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContextFactory<IMSContext>(
+    option => option.UseSqlServer(builder.Configuration.GetConnectionString("IMSDatabase"))
+);
 // Add services to the container.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
