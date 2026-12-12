@@ -41,8 +41,9 @@ public class ProductTransactionRepository : IProductTransactionRepository
                     await this.inventoryRepository.UpdateInventoryAsync(inv);
                 }
             }
-            this._productTransactions.Add(new ProductTransaction()
-            {
+        }
+        this._productTransactions.Add(new ProductTransaction()
+        {
                ProductionNumber = productionNumber,
                product = product, 
                ProductId = product.ProductId,
@@ -51,8 +52,7 @@ public class ProductTransactionRepository : IProductTransactionRepository
                TransactionDate = DateTime.Now,
                QuantityAfter = product.Quantity + quantity,
                DoneBy = doneBy 
-            });
-        }
+        });
     }
 
     public Task SellAsync(string salesOrderNumber, Product product, int quantity, string doneBy, double price)
@@ -75,10 +75,6 @@ public class ProductTransactionRepository : IProductTransactionRepository
     public async Task<IEnumerable<ProductTransaction>> GetProductTransactionAsync(string productName, DateTime? dateFrom, DateTime? datoTo, ProductTransactionType? transactionType)
     {
         var products = (await this.productRepository.GetProductsByNameAsync(string.Empty)).ToList();
-        foreach(var p in _productTransactions)
-        {
-           Console.WriteLine($"pt  = {p.product.ProductName}, {p.ActivityType}");
-        }
         var query = from pt in this._productTransactions
                     join prd in products on pt.ProductId equals prd.ProductId
                     where(
@@ -101,7 +97,6 @@ public class ProductTransactionRepository : IProductTransactionRepository
                        DoneBy = pt.DoneBy, 
                        UnitPrice = pt.UnitPrice
                     };
-                            Console.WriteLine($"pt  = {query.Count()}");
         return query; 
     }
 }

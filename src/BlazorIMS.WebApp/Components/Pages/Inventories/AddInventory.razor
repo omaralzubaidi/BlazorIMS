@@ -30,17 +30,24 @@
 </EditForm>
 @code {
     [SupplyParameterFromForm(FormName = "formInventory")]
-    private Inventory? inventory {get; set;}
+    private InventoryViewModel? inventory {get; set;}
 
     protected override void OnInitialized()
     {
-        inventory ??= new Inventory();    
+        inventory ??= new InventoryViewModel();  
     }
     private async Task Save()
     {
         if(inventory is not null)
         {
-            await addInventoryUseCase.ExecuteAsync(inventory);
+            var inv = new Inventory()
+            {
+               InventoryId = inventory.InventoryId,
+               InventoryName = inventory.InventoryName,
+               Quantity = inventory.Quantity,
+               Price = inventory.Price,
+            };
+            await addInventoryUseCase.ExecuteAsync(inv);
             navigationManager.NavigateTo("/inventories");    
         }
     }

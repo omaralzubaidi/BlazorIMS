@@ -14,16 +14,28 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContextFactory<IMSContext>(
-    option => option.UseSqlServer(builder.Configuration.GetConnectionString("IMSDatabase"))
-);
 // Add services to the container.
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
-builder.Services.AddSingleton<IInventoryRepository, InventoryRepository>();
-builder.Services.AddSingleton<IProductRepository, ProductRepository>();
-builder.Services.AddSingleton<IInventoryTransactionRepository, InventoryTransactionRepository>();
-builder.Services.AddSingleton<IProductTransactionRepository, ProductTransactionRepository>();
+if(builder.Environment.IsEnvironment("Testing"))
+{
+   builder.WebHost.UseStaticWebAssets();
+   builder.Services.AddSingleton<IInventoryRepository, InventoryRepository>();
+   builder.Services.AddSingleton<IProductRepository, ProductRepository>();
+   builder.Services.AddSingleton<IInventoryTransactionRepository, InventoryTransactionRepository>();
+   builder.Services.AddSingleton<IProductTransactionRepository, ProductTransactionRepository>();
+}
+else
+{
+   builder.Services.AddDbContextFactory<IMSContext>(
+      option => option.UseSqlServer(builder.Configuration.GetConnectionString("IMSDatabase"))
+   );
+   builder.Services.AddTransient<IInventoryRepository, InventoryEFCoreRepository>();
+   builder.Services.AddTransient<IProductRepository, ProductEFCoreRepository>();
+   builder.Services.AddTransient<IInventoryTransactionRepository, InventoryTransactionEFCoreRepository>();
+   builder.Services.AddTransient<IProductTransactionRepository, ProductTransactionEFCoreRepository>();
+}
+
 
 builder.Services.AddTransient<IViewInventoriesByNameUseCase, ViewInventoriesByNameUseCase>();
 builder.Services.AddTransient<IAddInventoryUseCase, AddInventoryUseCase>();

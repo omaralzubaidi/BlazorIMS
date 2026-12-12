@@ -96,7 +96,6 @@
         ProductTransactionType? transactionType = null;
         if(transactionTypeId != 0) transactionType = (ProductTransactionType) transactionTypeId;
         this.productTransactions = await viewProductTransactionUseCase.ExecuteAsync(productName, dateFrom, dateTo, transactionType); 
-        Console.WriteLine(productTransactions.Count());
     }
 
     private async Task PrintReport()
