@@ -11,6 +11,8 @@ using BlazorIMS.UseCases.Reports;
 using BlazorIMS.UseCases.Reports.Interfaces;
 using BlazorIMS.WebApp.Components;
 using Microsoft.EntityFrameworkCore;
+using BlazorIMS.WebApp.Data;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +37,11 @@ else
    builder.Services.AddTransient<IInventoryTransactionRepository, InventoryTransactionEFCoreRepository>();
    builder.Services.AddTransient<IProductTransactionRepository, ProductTransactionEFCoreRepository>();
 }
+
+builder.Services.AddDbContextFactory<AccountContext>(
+   option => option.UseSqlServer(builder.Configuration.GetConnectionString("AccountDatabase"))
+);
+builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false).AddEntityFrameworkStores<AccountContext>();
 
 
 builder.Services.AddTransient<IViewInventoriesByNameUseCase, ViewInventoriesByNameUseCase>();
